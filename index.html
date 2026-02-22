@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Imposter Game - Multiplayer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 900px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        h1 {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+        }
+
+        h2 {
+            color: #764ba2;
+            margin-top: 20px;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        button {
+            padding: 12px 30px;
+            font-size: 1em;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+            min-width: 200px;
+        }
+
+        .btn-primary:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-secondary {
+            background: #f093fb;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #f093fb;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-danger {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #ee5a5a;
+            transform: translateY(-2px);
+        }
+
+        .btn-small {
+            padding: 8px 16px;
+            font-size: 0.9em;
+            min-width: auto;
+        }
+
+        .rules {
+            background: #f5f5f5;
+            padding: 20px;
+            border-radius: 10px;
+            line-height: 1.8;
+            color: #333;
+        }
+
+        .rules ol {
+            margin-left: 20px;
+            margin-top: 10px;
+        }
+
+        .rules li {
+            margin-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .game-card {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .game-info {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .game-info h3 {
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .game-info p {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .player-list {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .player-item {
+            background: white;
+            padding: 12px;
+            margin-bottom: 8px;
+            border-radius: 5px;
+            border-left: 4px solid #667eea;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .remove-player {
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.85em;
+        }
+
+        .player-turn {
+            background: #667eea;
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            font-size: 1.3em;
+            text-align: center;
+        }
+
+        .word-display {
+            background: #f093fb;
+            color: white;
+            padding: 30px;
+            border-radius: 10px;
+            margin: 30px 0;
+            font-size: 2em;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .hidden-word {
+            background: #764ba2;
+            color: white;
+            padding: 30px;
+            border-radius: 10px;
+            margin: 30px 0;
+            font-size: 2em;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .imposter-badge {
+            background: #ff6b6b;
+            color: white;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 1.2em;
+            font-weight: bold;
+            display: inline-block;
+            margin: 20px 0;
+        }
+
+        .timer {
+            background: #ffa502;
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            font-size: 1.5em;
+            margin: 20px 0;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .timer.warning {
+            background: #ff6b6b;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .voting-area {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .vote-button {
+            padding: 10px 20px;
+            margin: 5px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+            flex: 1;
+            min-width: 100px;
+        }
+
+        .vote-button:hover {
+            background: #764ba2;
+        }
+
+        .vote-button.selected {
+            background: #ff6b6b;
+            box-shadow: 0 0 10px rgba(255, 107, 107, 0.5);
+        }
+
+        .result-text {
+            font-size: 1.2em;
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 5px;
+            text-align: center;
+        }
+
+        .result-text.win {
+            background: #51cf66;
+            color: white;
+        }
+
+        .result-text.lose {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            max-width: 500px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-content h2 {
+            margin-top: 0;
+        }
+
+        .round-info {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            color: #667eea;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: bold;
+        }
+
+        .status-waiting {
+            background: #ffa502;
+            color: white;
+        }
+
+        .status-playing {
+            background: #667eea;
+            color: white;
+        }
+
+        .status-finished {
+            background: #51cf66;
+            color: white;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+
+        .empty-state h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .word-display,
+            .hidden-word {
+                font-size: 1.5em;
+                padding: 20px;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            button {
+                width: 100%;
+            }
+
+            .game-card {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Home Screen -->
+        <div id="homeScreen" class="section active">
+            <h1>🕵️ The Imposter Game</h1>
+            <div class="rules">
+                <h2>How to Play</h2>
+                <ol>
+                    <li><strong>Setup:</strong> One player is randomly chosen as the Imposter</li>
+                    <li><strong>The Secret Word:</strong> All players except the Imposter know a secret word</li>
+                    <li><strong>Clues:</strong> Players take turns giving one-word clues about the secret word (without saying it!)</li>
+                    <li><strong>The Imposter's Challenge:</strong> The Imposter must bluff and try to figure out the word without revealing themselves</li>
+                    <li><strong>Discussion:</strong> After each round of clues, players discuss who they think is the Imposter</li>
+                    <li><strong>Voting:</strong> Players vote to eliminate who they think is the Imposter</li>
+                    <li><strong>Winning:</strong> 
+                        <ul style="margin-left: 20px; margin-top: 10px;">
+                            <li>Real players win if they correctly identify the Imposter</li>
+                            <li>The Imposter wins if they aren't voted out OR if they guess the word</li>
+                        </ul>
+                    </li>
+                </ol>
+                <p style="margin-top: 20px; font-size: 0.95em; color: #666;"><strong>💡 Tip:</strong> Give clever clues that make sense but don't give away the word. If you're the Imposter, try to blend in with your guesses!</p>
+            </div>
+            <div class="button-group">
+                <button class="btn-primary" onclick="goToLobby()">Create or Join Game</button>
+            </div>
+        </div>
+
+        <!-- Lobby Screen - Join or Create -->
+        <div id="lobbyScreen" class="section">
+            <h1>🎮 Game Lobby</h1>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 30px 0;">
+                <!-- Create Game Section -->
+                <div style="background: #f9f9f9; padding: 20px; border-radius: 10px;">
+                    <h2 style="text-align: center;">Create a Game</h2>
+                    <div class="form-group">
+                        <label for="createPlayerName">Your Name:</label>
+                        <input type="text" id="createPlayerName" placeholder="Enter your name" value="Player">
+                    </div>
+                    <div class="form-group">
+                        <label for="gameName">Game Name:</label>
+                        <input type="text" id="gameName" placeholder="e.g., Fun Game Night">
+                    </div>
+                    <div class="form-group">
+                        <label for="secretWord">Secret Word:</label>
+                        <input type="text" id="secretWord" placeholder="e.g., BANANA" value="">
+                    </div>
+                    <div class="form-group">
+                        <label for="maxPlayers">Max Players:</label>
+                        <input type="number" id="maxPlayers" value="8" min="3" max="20">
+                    </div>
+                    <button class="btn-primary" onclick="createGame()" style="width: 100%;">Create Game</button>
+                </div>
+
+                <!-- Join Game Section -->
+                <div style="background: #f9f9f9; padding: 20px; border-radius: 10px;">
+                    <h2 style="text-align: center;">Join a Game</h2>
+                    <div class="form-group">
+                        <label for="joinPlayerName">Your Name:</label>
+                        <input type="text" id="joinPlayerName" placeholder="Enter your name" value="Player">
+                    </div>
+                    <div style="margin-top: 30px;">
+                        <button class="btn-primary" onclick="refreshGames()" style="width: 100%; margin-bottom: 15px;">Refresh Games</button>
+                    </div>
+                    <div id="gamesList"></div>
+                </div>
+            </div>
+
+            <div class="button-group">
+                <button class="btn-secondary" onclick="goHome()">Back to Home</button>
+            </div>
+        </div>
+
+        <!-- Game Lobby (Waiting Room) -->
+        <div id="gameWaitingScreen" class="section">
+            <h1>🎮 Game Lobby</h1>
+            <div class="round-info">
+                <h3 id="currentGameName"></h3>
+                <p id="gameStatus"></p>
+            </div>
+
+            <div class="form-group">
+                <label>Game Code: <strong id="gameCode" style="color: #667eea;"></strong></label>
+            </div>
+
+            <div class="player-list">
+                <h3>Players Joined:</h3>
+                <div id="gamePlayersList"></div>
+            </div>
+
+            <div id="gameSettings" style="background: #f9f9f9; padding: 20px; border-radius: 10px; margin: 20px 0;">
+                <h3>Game Settings</h3>
+                <p><strong>Secret Word:</strong> <span id="settingsWord">Loading...</span></p>
+                <p><strong>Max Players:</strong> <span id="settingsMaxPlayers">-</span></p>
+            </div>
+
+            <div class="button-group" id="hostControls" style="display: none;">
+                <button class="btn-primary" onclick="startGameSession()">Start Game</button>
+                <button class="btn-danger" onclick="deleteGame()">Cancel Game</button>
+            </div>
+
+            <div class="button-group">
+                <button class="btn-secondary" onclick="leaveGame()">Leave Game</button>
+            </div>
+        </div>
+
+        <!-- Game Screen -->
+        <div id="gameScreen" class="section">
+            <h1>🎮 The Imposter Game</h1>
+            <div class="round-info" id="roundInfo"></div>
+
+            <div class="timer" id="timer"></div>
+
+            <div class="player-turn" id="playerTurn"></div>
+
+            <div id="wordDisplay"></div>
+
+            <div class="game-actions">
+                <div class="button-group">
+                    <button class="btn-primary" onclick="nextPlayer()" id="nextBtn">Next Player's Turn</button>
+                    <button class="btn-secondary" onclick="goToVoting()">End Clue Round → Vote</button>
+                </div>
+            </div>
+
+            <div style="background: #f9f9f9; padding: 20px; border-radius: 10px; margin-top: 20px;">
+                <h3>Players & Clues Given:</h3>
+                <div id="clueTracker" style="margin-top: 15px;"></div>
+            </div>
+        </div>
+
+        <!-- Voting Screen -->
+        <div id="votingScreen" class="section">
+            <h1>🗳️ Voting Time</h1>
+            <p style="font-size: 1.1em; margin: 20px 0; color: #333; text-align: center;">Who do you think is the Imposter?</p>
+            
+            <div class="voting-area">
+                <div id="votingButtons" style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;"></div>
+            </div>
+
+            <div class="button-group">
+                <button class="btn-primary" onclick="submitVote()">Submit Vote</button>
+            </div>
+
+            <div id="votingResults" style="display: none; margin-top: 30px;"></div>
+        </div>
+
+        <!-- Results Screen -->
+        <div id="resultsScreen" class="section">
+            <h1>🎊 Game Over!</h1>
+            <div id="resultsContent"></div>
+            <div class="button-group">
+                <button class="btn-primary" onclick="goToLobby()">Play Again</button>
+                <button class="btn-secondary" onclick="goHome()">Home</button>
+            </div>
+        </div>
+
+        <!-- Player Role Modal -->
+        <div id="roleModal" class="modal">
+            <div class="modal-content">
+                <div id="modalContent"></div>
+                <button class="btn-primary" onclick="closeModal()" style="margin-top: 20px; width: 100%;">I Understand</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Game State
+        const gameState = {
+            currentPlayer: '',
+            currentPlayerName: '',
+            games: [],
+            currentGameId: null,
+            currentGameHost: false,
+            players: [],
+            secretWord: '',
+            maxPlayers: 8,
+            roundTime: 30,
+            currentPlayerIndex: 0,
+            imposterIndex: -1,
+            cluesGiven: {},
+            voted: false,
+            playerVotes: {},
+            gamePhase: 'home'
+        };
+
+        // Initialize with sample games
+        function initializeSampleGames() {
+            gameState.games = [
+                {
+                    id: 'game_001',
+                    name: 'Quick Play',
+                    host: 'Alice',
+                    players: ['Alice', 'Bob', 'Charlie'],
+                    maxPlayers: 8,
+                    status: 'waiting',
+                    word: 'APPLE'
+                },
+                {
+                    id: 'game_002',
+                    name: 'Night Game',
+                    host: 'David',
+                    players: ['David', 'Eve', 'Frank', 'Grace'],
+                    maxPlayers: 10,
+                    status: 'waiting',
+                    word: 'PIZZA'
+                }
+            ];
+        }
+
+        function createGame() {
+            const playerName = document.getElementById('createPlayerName').value.trim();
+            const gameName = document.getElementById('gameName').value.trim();
+            const word = document.getElementById('secretWord').value.trim().toUpperCase();
+            const maxPlayers = parseInt(document.getElementById('maxPlayers').value);
+
+            if (!playerName || !gameName || !word) {
+                alert('Please fill in all fields');
+                return;
+            }
+
+            const gameId = 'game_' + Date.now();
+            const newGame = {
+                id: gameId,
+                name: gameName,
+                host: playerName,
+                players: [playerName],
+                maxPlayers: maxPlayers,
+                status: 'waiting',
+                word: word
+            };
+
+            gameState.games.push(newGame);
+            gameState.currentGameId = gameId;
+            gameState.currentGameHost = true;
+            gameState.currentPlayerName = playerName;
+
+            showGameWaitingScreen(gameId);
+        }
+
+        function joinGame(gameId) {
+            const playerName = document.getElementById('joinPlayerName').value.trim();
+
+            if (!playerName) {
+                alert('Please enter your name');
+                return;
+            }
+
+            const game = gameState.games.find(g => g.id === gameId);
+            if (!game) {
+                alert('Game not found');
+                return;
+            }
+
+            if (game.players.length >= game.maxPlayers) {
+                alert('Game is full');
+                return;
+            }
+
+            if (!game.players.includes(playerName)) {
+                game.players.push(playerName);
+            }
+
+            gameState.currentGameId = gameId;
+            gameState.currentGameHost = false;
+            gameState.currentPlayerName = playerName;
+
+            showGameWaitingScreen(gameId);
+        }
+
+        function showGameWaitingScreen(gameId) {
+            const game = gameState.games.find(g => g.id === gameId);
+            if (!game) return;
+
+            document.getElementById('currentGameName').textContent = game.name;
+            document.getElementById('gameCode').textContent = gameId;
+            document.getElementById('gameStatus').textContent = `Hosted by ${game.host} • ${game.players.length}/${game.maxPlayers} Players`;
+            document.getElementById('settingsWord').textContent = game.word;
+            document.getElementById('settingsMaxPlayers').textContent = game.maxPlayers;
+
+            updateGamePlayersList(gameId);
+
+            const hostControls = document.getElementById('hostControls');
+            if (gameState.currentGameHost) {
+                hostControls.style.display = 'flex';
+            } else {
+                hostControls.style.display = 'none';
+            }
+
+            showSection('gameWaitingScreen');
+            gameState.gamePhase = 'waiting';
+        }
+
+        function updateGamePlayersList(gameId) {
+            const game = gameState.games.find(g => g.id === gameId);
+            if (!game) return;
+
+            const playersList = document.getElementById('gamePlayersList');
+            playersList.innerHTML = game.players.map((player, index) => {
+                const isHost = player === game.host;
+                const badge = isHost ? ' 👑 (Host)' : '';
+                return `<div class="player-item"><span>${index + 1}. ${player}${badge}</span></div>`;
+            }).join('');
+        }
+
+        function startGameSession() {
+            const game = gameState.games.find(g => g.id === gameState.currentGameId);
+            if (!game) return;
+
+            if (game.players.length < 3) {
+                alert('You need at least 3 players to start');
+                return;
+            }
+
+            game.status = 'playing';
+            gameState.secretWord = game.word;
+            gameState.players = [...game.players];
+            gameState.imposterIndex = Math.floor(Math.random() * gameState.players.length);
+            gameState.currentPlayerIndex = 0;
+            gameState.cluesGiven = {};
+            gameState.playerVotes = {};
+
+            gameState.players.forEach(player => {
+                gameState.cluesGiven[player] = '';
+            });
+
+            showRoleModal(0);
+            showSection('gameScreen');
+            gameState.gamePhase = 'game';
+            updateGameScreen();
+        }
+
+        function showRoleModal(playerIndex) {
+            const player = gameState.players[playerIndex];
+            const isImposter = playerIndex === gameState.imposterIndex;
+
+            let content = `<h2>Your Role: ${player}</h2>`;
+            
+            if (isImposter) {
+                content += `
+                    <div class="imposter-badge">YOU ARE THE IMPOSTER!</div>
+                    <p style="font-size: 1.1em; margin: 20px 0;">
+                        You don't know the secret word! 🤐
+                    </p>
+                    <p style="color: #666;">
+                        Listen carefully to other players' clues and try to guess what the word is. 
+                        But be careful! Your clues need to blend in with the others or everyone will know you're the imposter.
+                    </p>
+                `;
+            } else {
+                content += `
+                    <p style="font-size: 1.1em; margin: 20px 0;">
+                        The secret word is:
+                    </p>
+                    <div style="background: #f093fb; color: white; padding: 20px; border-radius: 10px; font-size: 1.5em; font-weight: bold; margin: 20px 0;">
+                        ${gameState.secretWord}
+                    </div>
+                    <p style="color: #666;">
+                        Give clever one-word clues about this word. The Imposter will try to blend in. 
+                        Be creative but not too obvious!
+                    </p>
+                `;
+            }
+
+            document.getElementById('modalContent').innerHTML = content;
+            document.getElementById('roleModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('roleModal').classList.remove('active');
+        }
+
+        function updateGameScreen() {
+            const currentPlayer = gameState.players[gameState.currentPlayerIndex];
+            const roundNum = Object.values(gameState.cluesGiven).filter(c => c !== '').length + 1;
+            
+            document.getElementById('roundInfo').innerHTML = `
+                Round: ${roundNum} / ${gameState.players.length} | 
+                Players: ${gameState.players.length}
+            `;
+
+            document.getElementById('playerTurn').innerHTML = `${currentPlayer}'s Turn`;
+
+            const wordDiv = document.getElementById('wordDisplay');
+            if (gameState.currentPlayerIndex === gameState.imposterIndex) {
+                wordDiv.innerHTML = `<div class="hidden-word">❓ UNKNOWN WORD ❓</div>`;
+            } else {
+                wordDiv.innerHTML = `<div class="word-display">${gameState.secretWord}</div>`;
+            }
+
+            updateClueTracker();
+            startTimer();
+        }
+
+        function startTimer() {
+            let timeLeft = gameState.roundTime;
+            const timerEl = document.getElementById('timer');
+
+            const interval = setInterval(() => {
+                timerEl.innerHTML = `⏱️ ${timeLeft}s remaining`;
+                
+                if (timeLeft <= 5) {
+                    timerEl.classList.add('warning');
+                } else {
+                    timerEl.classList.remove('warning');
+                }
+
+                if (timeLeft <= 0) {
+                    clearInterval(interval);
+                    timerEl.innerHTML = 'Time\'s up! Next player...';
+                    setTimeout(() => nextPlayer(), 1500);
+                }
+
+                timeLeft--;
+            }, 1000);
+        }
+
+        function nextPlayer() {
+            const currentPlayer = gameState.players[gameState.currentPlayerIndex];
+            
+            let clue = prompt(`${currentPlayer}, give your one-word clue about the secret word:`);
+            
+            if (clue === null) {
+                clue = '...';
+            } else {
+                clue = clue.trim().toUpperCase();
+                if (clue === '') {
+                    clue = '...';
+                }
+            }
+
+            gameState.cluesGiven[currentPlayer] = clue;
+
+            const allCluesGiven = gameState.players.every(p => gameState.cluesGiven[p] !== '');
+            
+            if (allCluesGiven) {
+                alert('All players have given clues! Time to vote.');
+                goToVoting();
+                return;
+            }
+
+            gameState.currentPlayerIndex = (gameState.currentPlayerIndex + 1) % gameState.players.length;
+            updateGameScreen();
+        }
+
+        function updateClueTracker() {
+            const tracker = document.getElementById('clueTracker');
+            tracker.innerHTML = gameState.players.map((player, index) => {
+                const clue = gameState.cluesGiven[player] || '-';
+                const isImposter = index === gameState.imposterIndex;
+                const icon = isImposter ? '🕵️' : '👤';
+                const givenClass = clue !== '-' ? 'style="color: #51cf66; font-weight: bold;"' : '';
+                return `<div><span>${icon} ${player}:</span> <span ${givenClass}>${clue}</span></div>`;
+            }).join('');
+        }
+
+        function goToVoting() {
+            showSection('votingScreen');
+            gameState.gamePhase = 'voting';
+            gameState.voted = false;
+            gameState.playerVotes = {};
+
+            const votingButtons = document.getElementById('votingButtons');
+            votingButtons.innerHTML = gameState.players.map((player, index) => `
+                <button class="vote-button" onclick="selectVote(${index})">${player}</button>
+            `).join('');
+        }
+
+        let selectedVote = -1;
+
+        function selectVote(index) {
+            selectedVote = index;
+            document.querySelectorAll('.vote-button').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            document.querySelectorAll('.vote-button')[index].classList.add('selected');
+        }
+
+        function submitVote() {
+            if (selectedVote === -1) {
+                alert('Please select a player to vote for');
+                return;
+            }
+
+            const votedPlayer = gameState.players[selectedVote];
+            const wasImposter = selectedVote === gameState.imposterIndex;
+
+            const resultsDiv = document.getElementById('votingResults');
+            resultsDiv.style.display = 'block';
+
+            if (wasImposter) {
+                resultsDiv.innerHTML = `
+                    <div class="result-text win">
+                        ✅ Correct! ${votedPlayer} was the Imposter!<br>
+                        The humans win! 🎉
+                    </div>
+                    <p style="margin-top: 20px; font-size: 1em; text-align: center;">The secret word was: <strong>${gameState.secretWord}</strong></p>
+                `;
+            } else {
+                resultsDiv.innerHTML = `
+                    <div class="result-text lose">
+                        ❌ Wrong! ${votedPlayer} was not the Imposter!<br>
+                        The Imposter (${gameState.players[gameState.imposterIndex]}) wins! 🕵️
+                    </div>
+                    <p style="margin-top: 20px; font-size: 1em; text-align: center;">The secret word was: <strong>${gameState.secretWord}</strong></p>
+                `;
+            }
+
+            document.getElementById('votingButtons').style.display = 'none';
+            document.querySelector('.voting-area button').style.display = 'none';
+
+            setTimeout(() => {
+                showResults(wasImposter);
+            }, 2000);
+        }
+
+        function showResults(humanWon) {
+            showSection('resultsScreen');
+            const resultsContent = document.getElementById('resultsContent');
+
+            if (humanWon) {
+                resultsContent.innerHTML = `
+                    <div class="result-text win" style="font-size: 1.2em; padding: 30px;">
+                        🎉 HUMANS WIN! 🎉<br>
+                        The Imposter was discovered!
+                    </div>
+                `;
+            } else {
+                resultsContent.innerHTML = `
+                    <div class="result-text lose" style="font-size: 1.2em; padding: 30px;">
+                        🕵️ THE IMPOSTER WINS! 🕵️<br>
+                        They successfully bluffed everyone!
+                    </div>
+                `;
+            }
+
+            resultsContent.innerHTML += `<p style="margin-top: 20px; font-size: 1.1em; text-align: center;">The secret word was: <strong>${gameState.secretWord}</strong></p>`;
+        }
+
+        // Navigation Functions
+        function goHome() {
+            showSection('homeScreen');
+            gameState.gamePhase = 'home';
+        }
+
+        function goToLobby() {
+            refreshGames();
+            document.getElementById('createPlayerName').value = 'Player';
+            document.getElementById('gameName').value = '';
+            document.getElementById('secretWord').value = '';
+            document.getElementById('joinPlayerName').value = 'Player';
+            showSection('lobbyScreen');
+            gameState.gamePhase = 'lobby';
+        }
+
+        function refreshGames() {
+            const gamesList = document.getElementById('gamesList');
+            
+            if (gameState.games.length === 0) {
+                gamesList.innerHTML = '<div class="empty-state"><h3>No Games Available</h3><p>Create a game or wait for others to join!</p></div>';
+                return;
+            }
+
+            gamesList.innerHTML = gameState.games
+                .filter(g => g.status === 'waiting')
+                .map(game => `
+                    <div class="game-card">
+                        <div class="game-info">
+                            <h3>${game.name}</h3>
+                            <p>👑 Host: ${game.host}</p>
+                            <p>👥 Players: ${game.players.length}/${game.maxPlayers}</p>
+                            <p style="margin-top: 8px;"><span class="status-badge status-waiting">Waiting to Start</span></p>
+                        </div>
+                        <button class="btn-primary btn-small" onclick="joinGame('${game.id}')">Join Game</button>
+                    </div>
+                `).join('');
+        }
+
+        function leaveGame() {
+            const game = gameState.games.find(g => g.id === gameState.currentGameId);
+            if (game) {
+                const playerIndex = game.players.indexOf(gameState.currentPlayerName);
+                if (playerIndex > -1) {
+                    game.players.splice(playerIndex, 1);
+                }
+
+                if (gameState.currentGameHost && game.players.length === 0) {
+                    gameState.games = gameState.games.filter(g => g.id !== gameState.currentGameId);
+                }
+            }
+
+            gameState.currentGameId = null;
+            gameState.currentGameHost = false;
+            goToLobby();
+        }
+
+        function deleteGame() {
+            if (confirm('Are you sure you want to cancel this game?')) {
+                gameState.games = gameState.games.filter(g => g.id !== gameState.currentGameId);
+                gameState.currentGameId = null;
+                goToLobby();
+            }
+        }
+
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.getElementById(sectionId).classList.add('active');
+        }
+
+        // Initialize
+        initializeSampleGames();
+    </script>
+</body>
+</html>
